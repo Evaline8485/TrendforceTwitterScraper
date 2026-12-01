@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { toTaiwanISOString } = require('./tz_util');
+const { LOGGED_IN_SELECTOR, TIMELINE_ITEM_SELECTOR, extractTimelineTweets, scrollToLastTimelineItem } = require('./x_dom');
 
 const SESSION_FILE = path.join(__dirname, 'session.json');
 const CSV_DIR = path.join(__dirname, 'csv');
@@ -223,68 +224,11 @@ async function scrapeTimeline(page, handle, maxScrolls = 15) {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(5000);
     }
-    await page.waitForSelector('[data-testid="tweet"]', { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector(TIMELINE_ITEM_SELECTOR, { timeout: 10000 }).catch(() => {});
 
-    const newTweets = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('[data-testid="tweet"]')).map((el) => {
-        const textEl = el.querySelector('[data-testid="tweetText"]');
-        const text = textEl ? textEl.innerText : '';
-
-        const timeEl = el.querySelector('time');
-        const timestamp = timeEl ? timeEl.getAttribute('datetime') : '';
-
-        const tweetLinkEl = el.querySelector('a[href*="/status/"]');
-        const tweetUrl = tweetLinkEl ? 'https://x.com' + tweetLinkEl.getAttribute('href') : '';
-
-        const getStatText = (testId) => {
-          const btn = el.querySelector(`[data-testid="${testId}"]`);
-          if (!btn) return '0';
-          const span = btn.querySelector('span > span');
-          return span ? span.innerText : '0';
-        };
-
-        const hasImages = el.querySelectorAll('[data-testid="tweetPhoto"] img').length > 0;
-        // videoPlayer covers native video; videoComponent covers GIFs (X
-        // renders both through the same player chrome) - either counts as
-        // video for ranking purposes.
-        const hasVideo = el.querySelectorAll('[data-testid="videoPlayer"], [data-testid="videoComponent"]').length > 0;
-
-        // text.startsWith('RT @') only ever caught X's old-style retweet
-        // syntax, which the modern Repost button doesn't produce at all -
-        // a repost renders as the identical original tweet with no text
-        // change, distinguished only by a small "<handle> reposted" label
-        // above the tweet (data-testid="socialContext"). Checked zero
-        // historical rows matched the old text-only check despite reposts
-        // clearly existing in practice - this is why.
-        const socialContextEl = el.querySelector('[data-testid="socialContext"]');
-        const socialContextText = socialContextEl ? socialContextEl.innerText : '';
-        const isRetweet = text.startsWith('RT @') || /repost|retweet/i.test(socialContextText);
-
-        const userEl = el.querySelector('[data-testid="User-Name"]');
-        const userLinks = userEl ? Array.from(userEl.querySelectorAll('a')) : [];
-        const tweetHandle = userLinks[1] ? userLinks[1].innerText.toLowerCase() : '';
-
-        // Views — rendered as an analytics link with aria-label containing "views"
-        const viewsEl = el.querySelector('a[href*="/analytics"]');
-        let views = '0';
-        if (viewsEl) {
-          const ariaLabel = viewsEl.getAttribute('aria-label') || '';
-          const match = ariaLabel.match(/([\d,\.]+[KMB]?)\s*view/i);
-          if (match) views = match[1];
-          else {
-            const span = viewsEl.querySelector('span > span');
-            if (span) views = span.innerText.trim();
-          }
-        }
-
-        return {
-          text, timestamp, tweetUrl, hasImages, hasVideo, isRetweet, tweetHandle, views,
-          likes: getStatText('like'),
-          retweets: getStatText('retweet'),
-          replies: getStatText('reply'),
-        };
-      });
-    });
+    // Layout-aware extraction (old data-testid markup or X's 2026-11-30
+    // rewrite) lives in x_dom.js, shared with the other X scrapers.
+    const newTweets = await page.evaluate(extractTimelineTweets);
 
     let addedCount = 0;
     for (const tweet of newTweets) {
@@ -298,14 +242,7 @@ async function scrapeTimeline(page, handle, maxScrolls = 15) {
 
     // Scroll to the last tweet element rather than a fixed pixel amount
     // This is more reliable with Twitter's virtualized rendering
-    await page.evaluate(() => {
-      const tweets = document.querySelectorAll('[data-testid="tweet"]');
-      if (tweets.length > 0) {
-        tweets[tweets.length - 1].scrollIntoView({ behavior: 'instant', block: 'end' });
-      } else {
-        window.scrollBy(0, window.innerHeight * 2);
-      }
-    });
+    await page.evaluate(scrollToLastTimelineItem);
     await page.waitForTimeout(4000);
   }
   // A backfill window must be exhausted to be complete; the scheduled
@@ -323,17 +260,31 @@ async function scrapeTimeline(page, handle, maxScrolls = 15) {
   return tweets;
 }
 
+// X_HEADLESS=1 runs without a visible Chrome window (for manual catch-up
+// runs while someone is working at the Mac). X rejects the stock
+// "HeadlessChrome" user agent, so headless runs present the installed
+// Chrome's normal UA. Scheduled runs are unchanged (visible window).
+const HEADLESS = process.env.X_HEADLESS === '1';
+function launchOptions() {
+  return {
+    headless: HEADLESS,
+    channel: 'chrome', // real Google Chrome - see scraper.js main() for why
+    args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'],
+  };
+}
+function headlessUserAgent(browser) {
+  const major = browser.version().split('.')[0];
+  return `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`;
+}
+
 async function main() {
   const contextOptions = {
     viewport: { width: 1280, height: 900 },
   };
   if (fs.existsSync(SESSION_FILE)) contextOptions.storageState = SESSION_FILE;
 
-  let browser = await chromium.launch({
-    headless: false,
-    channel: 'chrome', // real Google Chrome - see scraper.js main() for why
-    args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'],
-  });
+  let browser = await chromium.launch(launchOptions());
+  if (HEADLESS) contextOptions.userAgent = headlessUserAgent(browser);
   let context = await browser.newContext(contextOptions);
   let page = await context.newPage();
 
@@ -346,11 +297,7 @@ async function main() {
   async function relaunchBrowser() {
     console.log('  Browser/page appears dead — relaunching a fresh one...');
     try { await browser.close(); } catch {}
-    browser = await chromium.launch({
-      headless: false,
-      channel: 'chrome', // real Google Chrome - see scraper.js main() for why
-      args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'],
-    });
+    browser = await chromium.launch(launchOptions());
     context = await browser.newContext(contextOptions);
     page = await context.newPage();
   }
@@ -375,14 +322,14 @@ async function main() {
     // retrying the check itself here covers all of them, not just one.
     let isLoggedIn = await (async () => {
       await page.goto('https://x.com/home', { waitUntil: 'domcontentloaded' });
-      return page.waitForSelector('[data-testid="SideNav_AccountSwitcher_Button"]', { timeout: 15000 }).catch(() => null);
+      return page.waitForSelector(LOGGED_IN_SELECTOR, { timeout: 15000 }).catch(() => null);
     })();
     if (!isLoggedIn) {
       console.log('Login check failed once, retrying after a fresh reload...');
       await page.waitForTimeout(3000);
       isLoggedIn = await (async () => {
         await page.goto('https://x.com/home', { waitUntil: 'domcontentloaded' });
-        return page.waitForSelector('[data-testid="SideNav_AccountSwitcher_Button"]', { timeout: 20000 }).catch(() => null);
+        return page.waitForSelector(LOGGED_IN_SELECTOR, { timeout: 20000 }).catch(() => null);
       })();
     }
     if (!isLoggedIn) {

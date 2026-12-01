@@ -5,6 +5,7 @@ const path = require('path');
 const https = require('https');
 const { execSync } = require('child_process');
 const { toTaiwanISOString } = require('./tz_util');
+const { LOGGED_IN_SELECTOR } = require('./x_dom');
 
 // Build since date — pass --since YYYY-MM-DD to override, defaults to last 24h
 const sinceArg = process.argv.includes('--since') ? process.argv[process.argv.indexOf('--since') + 1] : null;
@@ -377,7 +378,9 @@ async function main() {
       // script here) rather than a fixed 2s: X often takes longer than that
       // to draw it, and each miss sent a perfectly valid session through
       // the login page ("MANUAL LOGIN REQUIRED") - seen 2026-11-16.
-      const isLoggedIn = await page.waitForSelector('[data-testid="SideNav_AccountSwitcher_Button"]', { timeout: 15000 }).catch(() => null);
+      // LOGGED_IN_SELECTOR covers X's 2026-11-30 redesign too (the old
+      // account-switcher testid no longer exists - see x_dom.js).
+      const isLoggedIn = await page.waitForSelector(LOGGED_IN_SELECTOR, { timeout: 15000 }).catch(() => null);
       if (!isLoggedIn) {
         console.log('Session expired, logging in again...');
         await login(page);
