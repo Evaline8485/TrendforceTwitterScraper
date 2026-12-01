@@ -4,6 +4,7 @@ require('dotenv').config();
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { LOGGED_IN_SELECTOR, TIMELINE_ITEM_SELECTOR, extractTimelineTweets, scrollToLastTimelineItem } = require('./x_dom');
 const { execSync } = require('child_process');
 const { toTaiwanISOString } = require('./tz_util');
 
@@ -55,42 +56,24 @@ async function scrapeTimeline(page, handle, maxScrolls) {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(5000);
     }
-    await page.waitForSelector('[data-testid="tweet"]', { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector(TIMELINE_ITEM_SELECTOR, { timeout: 10000 }).catch(() => {});
 
-    const newTweets = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('[data-testid="tweet"]')).map((el) => {
-        const textEl = el.querySelector('[data-testid="tweetText"]');
-        const text = textEl ? textEl.innerText : '';
-        const timeEl = el.querySelector('time');
-        const timestamp = timeEl ? timeEl.getAttribute('datetime') : '';
-        const tweetLinkEl = el.querySelector('a[href*="/status/"]');
-        const tweetUrl = tweetLinkEl ? 'https://x.com' + tweetLinkEl.getAttribute('href') : '';
-        const getStatText = (testId) => {
-          const btn = el.querySelector(`[data-testid="${testId}"]`);
-          if (!btn) return '0';
-          const span = btn.querySelector('span > span');
-          return span ? span.innerText : '0';
-        };
-        const hasImages = el.querySelectorAll('[data-testid="tweetPhoto"] img').length > 0;
-        const isRetweet = text.startsWith('RT @');
-        const userEl = el.querySelector('[data-testid="User-Name"]');
-        const userLinks = userEl ? Array.from(userEl.querySelectorAll('a')) : [];
-        const tweetHandle = userLinks[1] ? userLinks[1].innerText.toLowerCase() : '';
-        const viewsEl = el.querySelector('a[href*="/analytics"]');
-        let views = '0';
-        if (viewsEl) {
-          const ariaLabel = viewsEl.getAttribute('aria-label') || '';
-          const match = ariaLabel.match(/([\d,\.]+[KMB]?)\s*view/i);
-          if (match) views = match[1];
-          else {
-            const span = viewsEl.querySelector('span > span');
-            if (span) views = span.innerText.trim();
-          }
-        }
-        return { text, timestamp, tweetUrl, hasImages, isRetweet, tweetHandle, views,
-          likes: getStatText('like'), retweets: getStatText('retweet'), replies: getStatText('reply') };
-      });
-    });
+    // Shared, layout-aware extraction (x_dom.js) - X's 2026-11-30 redesign
+    // removed the data-testid hooks this block used to read. Ads are skipped.
+    const newTweets = (await page.evaluate(extractTimelineTweets))
+      .filter((t) => !t.isAd)
+      .map((t) => ({
+        text: t.text,
+        timestamp: t.timestamp,
+        tweetUrl: t.tweetUrl,
+        hasImages: t.hasImages,
+        isRetweet: t.isRetweet,
+        tweetHandle: t.handleDisplay.toLowerCase(),
+        views: t.views,
+        likes: t.likes,
+        retweets: t.retweets,
+        replies: t.replies,
+      }));
 
     let added = 0;
     for (const t of newTweets) {
@@ -100,11 +83,7 @@ async function scrapeTimeline(page, handle, maxScrolls) {
     console.log(`  Scroll ${scroll + 1}/${maxScrolls} — +${added} (total: ${tweets.length})`);
     if (added === 0 && scroll > 15) { console.log('  No new tweets, stopping early.'); break; }
 
-    await page.evaluate(() => {
-      const tweets = document.querySelectorAll('[data-testid="tweet"]');
-      if (tweets.length > 0) tweets[tweets.length - 1].scrollIntoView({ behavior: 'instant', block: 'end' });
-      else window.scrollBy(0, window.innerHeight * 2);
-    });
+    await page.evaluate(scrollToLastTimelineItem);
     await page.waitForTimeout(4000);
   }
   tweets.forEach(t => { t.timestamp = toTaiwanISOString(t.timestamp); });
@@ -127,7 +106,7 @@ async function main() {
   try {
     await page.goto('https://x.com/home', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2000);
-    const isLoggedIn = await page.$('[data-testid="SideNav_AccountSwitcher_Button"]');
+    const isLoggedIn = await page.$(LOGGED_IN_SELECTOR);
     if (!isLoggedIn) { console.log('Not logged in.'); process.exit(1); }
 
     for (const handle of HANDLES) {

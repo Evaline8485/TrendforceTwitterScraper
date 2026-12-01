@@ -2,6 +2,7 @@ require('dotenv').config();
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { LOGGED_IN_SELECTOR, PROFILE_READY_SELECTOR, extractProfileHeader } = require('./x_dom');
 
 /**
  * Fetches each X account's own profile-location field (the free-text
@@ -112,12 +113,9 @@ async function getLocation(page, handle) {
   if (locationCache[handle] !== undefined) return locationCache[handle];
   try {
     await page.goto(`https://x.com/${handle}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await page.waitForSelector('[data-testid="primaryColumn"]', { timeout: 10000 });
+    await page.waitForSelector(PROFILE_READY_SELECTOR, { timeout: 10000 });
     await page.waitForTimeout(1500);
-    const location = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="UserProfileHeader_Items"] [data-testid="UserLocation"]');
-      return el ? el.innerText.trim() : null;
-    });
+    const { location } = await page.evaluate(extractProfileHeader);
     locationCache[handle] = location;
   } catch {
     locationCache[handle] = null;
@@ -173,7 +171,7 @@ async function main() {
 
   try {
     await page.goto('https://x.com/home', { waitUntil: 'domcontentloaded' });
-    const isLoggedIn = await page.waitForSelector('[data-testid="SideNav_AccountSwitcher_Button"]', { timeout: 15000 }).catch(() => null);
+    const isLoggedIn = await page.waitForSelector(LOGGED_IN_SELECTOR, { timeout: 15000 }).catch(() => null);
     if (!isLoggedIn) {
       console.log('Not logged in. Please run the main scraper first to save a session.');
       process.exit(1);

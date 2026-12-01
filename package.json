@@ -4,6 +4,7 @@
   "description": "Scrape Twitter/X for posts mentioning TrendForce",
   "main": "scraper.js",
   "scripts": {
+    "test": "node --test test/*.test.js",
     "scrape": "node scraper.js",
     "login": "node scraper.js --login-only",
     "scrape:watchlist": "node scrape_watchlist.js",

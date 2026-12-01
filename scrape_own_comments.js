@@ -2,6 +2,7 @@ require('dotenv').config();
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { TIMELINE_ITEM_SELECTOR, extractTimelineTweets } = require('./x_dom');
 const { toTaiwanISOString } = require('./tz_util');
 
 // Scrapes the actual reply/comment text under our own tweets, so
@@ -31,28 +32,22 @@ function parseArgs() {
 
 async function scrapeCommentsForUrl(page, url) {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('[data-testid="tweet"]', { timeout: 15000 }).catch(() => {});
+  await page.waitForSelector(TIMELINE_ITEM_SELECTOR, { timeout: 15000 }).catch(() => {});
   // Give replies a moment to stream in below the main tweet.
   await page.waitForTimeout(2500);
 
-  const comments = await page.evaluate((maxComments) => {
-    const cards = Array.from(document.querySelectorAll('[data-testid="tweet"]'));
-    // The first card on a tweet's own detail page is the tweet itself, not
-    // a reply - every card after it in document order is a reply/comment.
-    return cards.slice(1, 1 + maxComments).map((el) => {
-      const textEl = el.querySelector('[data-testid="tweetText"]');
-      const text = textEl ? textEl.innerText : '';
-      const timeEl = el.querySelector('time');
-      const timestamp = timeEl ? timeEl.getAttribute('datetime') : '';
-      const userEl = el.querySelector('[data-testid="User-Name"]');
-      const userLinks = userEl ? Array.from(userEl.querySelectorAll('a')) : [];
-      const author = userLinks[1] ? userLinks[1].innerText : '';
-      const likeBtn = el.querySelector('[data-testid="like"]');
-      const likeSpan = likeBtn ? likeBtn.querySelector('span > span') : null;
-      const likes = likeSpan ? likeSpan.innerText : '0';
-      return { author, text, timestamp, likes };
-    }).filter(c => c.text);
-  }, MAX_COMMENTS_PER_POST);
+  // Shared, layout-aware extraction (x_dom.js; X's 2026-11-30 redesign
+  // removed the data-testid hooks this used to read). The post itself is
+  // told apart by its status id rather than by being "the first card": in
+  // the new layout the focal post isn't a timeline row at all. Promoted
+  // posts shown among the replies are skipped, and so is X's "Discover
+  // more" block below the replies (other posts - section 1+).
+  const ownId = (url.match(/\/status\/(\d+)/) || [])[1];
+  const comments = (await page.evaluate(extractTimelineTweets))
+    .filter((t) => t.section === 0 && !t.isAd && !(ownId && t.tweetUrl.includes(`/status/${ownId}`)))
+    .slice(0, MAX_COMMENTS_PER_POST)
+    .map((t) => ({ author: t.handleDisplay, text: t.text, timestamp: t.timestamp, likes: t.likes }))
+    .filter((c) => c.text);
 
   return comments.map(c => ({ ...c, timestamp: c.timestamp ? toTaiwanISOString(c.timestamp) : '' }));
 }

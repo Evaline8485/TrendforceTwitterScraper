@@ -57,14 +57,21 @@ function extractTimelineTweets() {
       views = m ? m[1] : ((viewsEl.querySelector('span > span') || {}).innerText || '0').trim();
     }
     const text = textEl ? textEl.innerText : '';
+    const imageUrls = Array.from(el.querySelectorAll('[data-testid="tweetPhoto"] img'))
+      .map((img) => img.src).filter((src) => src && src.includes('pbs.twimg.com'));
     out.push({
       text,
       timestamp: timeEl ? timeEl.getAttribute('datetime') : '',
       tweetUrl: linkEl ? 'https://x.com' + linkEl.getAttribute('href') : '',
-      hasImages: el.querySelectorAll('[data-testid="tweetPhoto"] img').length > 0,
+      hasImages: imageUrls.length > 0,
+      imageUrls,
       hasVideo: el.querySelectorAll('[data-testid="videoPlayer"], [data-testid="videoComponent"]').length > 0,
       isRetweet: text.startsWith('RT @') || /repost|retweet/i.test(socialContext ? socialContext.innerText : ''),
-      tweetHandle: userLinks[1] ? userLinks[1].innerText.toLowerCase() : '',
+      isAd: /^(Ad|Promoted)$/i.test((socialContext ? socialContext.innerText : '').trim()),
+      section: 0,
+      tweetHandle: userLinks[1] ? userLinks[1].innerText.replace(/^@/, '').toLowerCase() : '',
+      handleDisplay: userLinks[1] ? userLinks[1].innerText : '',
+      displayName: userLinks[0] ? userLinks[0].innerText : '',
       views,
       likes: stat('like'),
       retweets: stat('retweet'),
@@ -74,9 +81,16 @@ function extractTimelineTweets() {
   if (out.length) return out;
 
   // --- new layout (2026-11-30+) ------------------------------------------
+  // `section` counts headed blocks of posts inside the list: on a post's
+  // page, replies are section 0 and X's "Discover more" block (other posts)
+  // is a row holding both an <h2> and the block's first post - section 1.
+  // Heading-only rows ("Who to follow" modules) don't start a section, so
+  // replies after such a module stay in section 0.
+  let section = 0;
   for (const row of document.querySelectorAll('ul > li[data-index]')) {
     const post = row.querySelector('[data-href*="/status/"]');
     if (!post) continue; // "Who to follow" and other non-post rows
+    if (row.querySelector('h2')) section++;
     const m = (post.getAttribute('data-href') || '').match(/^\/([^/]+)\/status\/(\d+)/);
     if (!m) continue;
     const [, handle, id] = m;
@@ -90,17 +104,35 @@ function extractTimelineTweets() {
       const hit = label.match(new RegExp(`([\\d,]+)\\s+${word}`, 'i'));
       return hit ? hit[1].replace(/,/g, '') : '0';
     };
-    const firstLine = (row.innerText || '').split('\n')[0] || '';
+    // A repost label sits in the row above the post, outside the post's own
+    // link block - read only that text, so a display name or post text
+    // containing "reposted" can't trigger it.
+    const labelText = Array.from(row.querySelectorAll('span, div'))
+      .filter((n) => n.childElementCount === 0 && !post.contains(n))
+      .map((n) => n.textContent || '').join(' ');
+    // Author name: the bold dir="auto" text inside the post's own link to
+    // the author's profile (the avatar link to the same profile has none).
+    const nameEl = Array.from(post.querySelectorAll(`a[href="/${handle}" i] div[dir="auto"]`)).find(ownedByPost);
+    const imageUrls = Array.from(post.querySelectorAll('img[src*="pbs.twimg.com/media/"]')).map((img) => img.src);
+    // Promoted posts (e.g. among a post's replies) carry "Ad from <site>".
+    const isAd = Array.from(post.querySelectorAll('span, div'))
+      .some((n) => n.childElementCount === 0 && !(textEl && textEl.contains(n))
+        && /^(Ad|Promoted|Ad from \S+)$/i.test((n.textContent || '').trim()));
 
     out.push({
       text: textEl ? textEl.innerText : '',
       // whole seconds, matching what the old <time datetime> gave (and the CSVs hold)
       timestamp: new Date(Math.floor(Number((BigInt(id) >> 22n) + EPOCH) / 1000) * 1000).toISOString(),
       tweetUrl: `https://x.com/${handle}/status/${id}`,
-      hasImages: post.querySelector('img[src*="pbs.twimg.com/media/"]') !== null,
+      hasImages: imageUrls.length > 0,
+      imageUrls,
       hasVideo: post.querySelector('video, img[src*="video_thumb"]') !== null,
-      isRetweet: /\breposted\b/i.test(firstLine),
+      isRetweet: /\breposted\b/i.test(labelText),
+      isAd,
+      section,
       tweetHandle: handle.toLowerCase(),
+      handleDisplay: `@${handle}`,
+      displayName: nameEl ? nameEl.textContent.trim() : '',
       views: count('views?'),
       likes: count('likes?'),
       retweets: count('reposts?'),
@@ -121,6 +153,29 @@ function scrollToLastTimelineItem() {
   }
 }
 
+// Present once a profile page has rendered its header, in either layout
+// (every profile shows a "Joined <month year>" item).
+const PROFILE_READY_SELECTOR = '[data-testid="primaryColumn"], svg[data-icon="icon-calendar"]';
+
+// Runs in the page on x.com/<handle>: follower count as displayed ("25.2K")
+// and the profile's location, or null. Old layout: followers link +
+// UserLocation testid. New layout: "25.2K Followers" text + the header item
+// whose icon is icon-location-pin.
+function extractProfileHeader() {
+  const followerLink = document.querySelector('a[href$="/verified_followers"], a[href$="/followers"]');
+  let followers = followerLink ? followerLink.innerText.trim().split(/\s+/)[0] : '';
+  if (!followers) {
+    const m = (document.body.innerText || '').match(/([\d,.]+[KMB]?)\s+Followers\b/i);
+    followers = m ? m[1] : 'unknown';
+  }
+  const oldLoc = document.querySelector('[data-testid="UserProfileHeader_Items"] [data-testid="UserLocation"]');
+  const pin = document.querySelector('svg[data-icon="icon-location-pin"]');
+  const newLoc = pin ? pin.parentElement : null;
+  const locEl = oldLoc || newLoc;
+  const location = locEl ? (locEl.innerText || locEl.textContent || '').trim() || null : null;
+  return { followers, location };
+}
+
 function snowflakeToDate(id) {
   return new Date(Number((BigInt(id) >> 22n) + TWITTER_EPOCH_MS));
 }
@@ -128,7 +183,9 @@ function snowflakeToDate(id) {
 module.exports = {
   LOGGED_IN_SELECTOR,
   TIMELINE_ITEM_SELECTOR,
+  PROFILE_READY_SELECTOR,
   extractTimelineTweets,
+  extractProfileHeader,
   scrollToLastTimelineItem,
   snowflakeToDate,
 };

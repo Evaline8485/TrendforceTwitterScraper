@@ -30,6 +30,7 @@ require('dotenv').config();
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { LOGGED_IN_SELECTOR, TIMELINE_ITEM_SELECTOR, extractTimelineTweets } = require('./x_dom');
 const { toTaiwanISOString } = require('./tz_util');
 
 const sinceArg = process.argv.includes('--since') ? process.argv[process.argv.indexOf('--since') + 1] : null;
@@ -152,56 +153,22 @@ async function scrapeVideoTweets(page, query, maxScrolls = 15) {
   const tweets = [];
 
   for (let scroll = 0; scroll < maxScrolls; scroll++) {
-    await page.waitForSelector('[data-testid="tweet"]', { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector(TIMELINE_ITEM_SELECTOR, { timeout: 10000 }).catch(() => {});
 
-    const newTweets = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('[data-testid="tweet"]')).map((el) => {
-        const textEl = el.querySelector('[data-testid="tweetText"]');
-        const text = textEl ? textEl.innerText : '';
-
-        const userEl = el.querySelector('[data-testid="User-Name"]');
-        const links = userEl ? Array.from(userEl.querySelectorAll('a')) : [];
-        const handle = links[1] ? links[1].innerText : '';
-
-        const timeEl = el.querySelector('time');
-        const timestamp = timeEl ? timeEl.getAttribute('datetime') : '';
-
-        const tweetLinkEl = el.querySelector('a[href*="/status/"]');
-        const tweetUrl = tweetLinkEl ? 'https://x.com' + tweetLinkEl.getAttribute('href') : '';
-
-        const getStatText = (testId) => {
-          const btn = el.querySelector(`[data-testid="${testId}"]`);
-          if (!btn) return '0';
-          const span = btn.querySelector('span > span');
-          return span ? span.innerText : '0';
-        };
-
-        // filter:videos in the search query already restricts results to
-        // video posts, but confirm via the player element itself rather
-        // than trusting the query filter blindly - same reasoning as
-        // scrape_accounts.js's hasVideo check.
-        const hasVideo = el.querySelectorAll('[data-testid="videoPlayer"], [data-testid="videoComponent"]').length > 0;
-
-        // Views - same analytics-link technique as scrape_accounts.js.
-        const viewsEl = el.querySelector('a[href*="/analytics"]');
-        let views = '0';
-        if (viewsEl) {
-          const ariaLabel = viewsEl.getAttribute('aria-label') || '';
-          const match = ariaLabel.match(/([\d,\.]+[KMB]?)\s*view/i);
-          if (match) views = match[1];
-          else {
-            const span = viewsEl.querySelector('span > span');
-            if (span) views = span.innerText.trim();
-          }
-        }
-
-        return {
-          text, handle, timestamp, tweetUrl, hasVideo, views,
-          likes: getStatText('like'),
-          retweets: getStatText('retweet'),
-        };
-      });
-    });
+    // Shared, layout-aware extraction (x_dom.js) - X's 2026-11-30 redesign
+    // removed the data-testid hooks this block used to read. Ads are skipped.
+    const newTweets = (await page.evaluate(extractTimelineTweets))
+      .filter((t) => !t.isAd)
+      .map((t) => ({
+        text: t.text,
+        handle: t.handleDisplay,
+        timestamp: t.timestamp,
+        tweetUrl: t.tweetUrl,
+        hasVideo: t.hasVideo,
+        views: t.views,
+        likes: t.likes,
+        retweets: t.retweets,
+      }));
 
     let addedCount = 0;
     for (const tweet of newTweets) {
@@ -272,7 +239,7 @@ async function main() {
 
   try {
     await page.goto('https://x.com/home', { waitUntil: 'domcontentloaded' });
-    const isLoggedIn = await page.waitForSelector('[data-testid="SideNav_AccountSwitcher_Button"]', { timeout: 15000 }).catch(() => null);
+    const isLoggedIn = await page.waitForSelector(LOGGED_IN_SELECTOR, { timeout: 15000 }).catch(() => null);
     if (!isLoggedIn) {
       console.log('Not logged in. Please run the main scraper first to save a session.');
       process.exit(1);

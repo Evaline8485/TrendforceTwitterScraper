@@ -5,7 +5,7 @@ const path = require('path');
 const https = require('https');
 const { execSync } = require('child_process');
 const { toTaiwanISOString } = require('./tz_util');
-const { LOGGED_IN_SELECTOR } = require('./x_dom');
+const { LOGGED_IN_SELECTOR, PROFILE_READY_SELECTOR, TIMELINE_ITEM_SELECTOR, extractProfileHeader, extractTimelineTweets } = require('./x_dom');
 
 // Build since date — pass --since YYYY-MM-DD to override, defaults to last 24h
 const sinceArg = process.argv.includes('--since') ? process.argv[process.argv.indexOf('--since') + 1] : null;
@@ -131,16 +131,10 @@ async function getProfileData(page, handle) {
 
   try {
     await page.goto(`https://x.com/${cleanHandle}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await page.waitForSelector('[data-testid="primaryColumn"]', { timeout: 10000 });
+    await page.waitForSelector(PROFILE_READY_SELECTOR, { timeout: 10000 });
     await page.waitForTimeout(2000);
 
-    const data = await page.evaluate(() => {
-      const followerLink = document.querySelector('a[href$="/verified_followers"], a[href$="/followers"]');
-      const followers = followerLink ? followerLink.innerText.trim().split(/\s+/)[0] : 'unknown';
-      const locationEl = document.querySelector('[data-testid="UserProfileHeader_Items"] [data-testid="UserLocation"]');
-      const location = locationEl ? locationEl.innerText.trim() : null;
-      return { followers, location };
-    });
+    const data = await page.evaluate(extractProfileHeader);
 
     followerCache[cleanHandle] = data;
   } catch {
@@ -204,33 +198,20 @@ async function scrapeAccountTimeline(page, handle, maxScrolls = 15) {
   const tweets = [];
 
   for (let scroll = 0; scroll < maxScrolls; scroll++) {
-    await page.waitForSelector('[data-testid="tweet"]', { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector(TIMELINE_ITEM_SELECTOR, { timeout: 10000 }).catch(() => {});
 
-    const newTweets = await page.evaluate((h) => {
-      return Array.from(document.querySelectorAll('[data-testid="tweet"]')).map((el) => {
-        const textEl = el.querySelector('[data-testid="tweetText"]');
-        const text = textEl ? textEl.innerText : '';
-
-        const timeEl = el.querySelector('time');
-        const timestamp = timeEl ? timeEl.getAttribute('datetime') : '';
-
-        const tweetLinkEl = el.querySelector('a[href*="/status/"]');
-        const tweetUrl = tweetLinkEl ? 'https://x.com' + tweetLinkEl.getAttribute('href') : '';
-
-        const getStatText = (testId) => {
-          const btn = el.querySelector(`[data-testid="${testId}"]`);
-          if (!btn) return '0';
-          const span = btn.querySelector('span > span');
-          return span ? span.innerText : '0';
-        };
-
-        return { text, timestamp, tweetUrl,
-          likes: getStatText('like'),
-          retweets: getStatText('retweet'),
-          replies: getStatText('reply'),
-        };
-      });
-    }, cleanHandle);
+    // Shared, layout-aware extraction (x_dom.js) - X's 2026-11-30 redesign
+    // removed the data-testid hooks this block used to read. Ads are skipped.
+    const newTweets = (await page.evaluate(extractTimelineTweets))
+      .filter((t) => !t.isAd)
+      .map((t) => ({
+        text: t.text,
+        timestamp: t.timestamp,
+        tweetUrl: t.tweetUrl,
+        likes: t.likes,
+        retweets: t.retweets,
+        replies: t.replies,
+      }));
 
     let addedCount = 0;
     for (const tweet of newTweets) {
@@ -260,45 +241,24 @@ async function scrapeTweets(page, query, maxScrolls = 15) {
   const tweets = [];
 
   for (let scroll = 0; scroll < maxScrolls; scroll++) {
-    await page.waitForSelector('[data-testid="tweet"]', { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector(TIMELINE_ITEM_SELECTOR, { timeout: 10000 }).catch(() => {});
 
-    const newTweets = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('[data-testid="tweet"]')).map((el) => {
-        const textEl = el.querySelector('[data-testid="tweetText"]');
-        const text = textEl ? textEl.innerText : '';
-
-        const userEl = el.querySelector('[data-testid="User-Name"]');
-        const links = userEl ? Array.from(userEl.querySelectorAll('a')) : [];
-        const displayName = links[0] ? links[0].innerText : '';
-        const handle = links[1] ? links[1].innerText : '';
-
-        const timeEl = el.querySelector('time');
-        const timestamp = timeEl ? timeEl.getAttribute('datetime') : '';
-
-        const tweetLinkEl = el.querySelector('a[href*="/status/"]');
-        const tweetUrl = tweetLinkEl ? 'https://x.com' + tweetLinkEl.getAttribute('href') : '';
-
-        const getStatText = (testId) => {
-          const btn = el.querySelector(`[data-testid="${testId}"]`);
-          if (!btn) return '0';
-          const span = btn.querySelector('span > span');
-          return span ? span.innerText : '0';
-        };
-
-        // Extract image URLs from tweet photos
-        const imageUrls = Array.from(el.querySelectorAll('[data-testid="tweetPhoto"] img'))
-          .map(img => img.src)
-          .filter(src => src && src.includes('pbs.twimg.com'));
-
-        return {
-          text, displayName, handle, timestamp, tweetUrl, imageUrls,
-          replies: getStatText('reply'),
-          retweets: getStatText('retweet'),
-          likes: getStatText('like'),
-          scrapedAt: new Date().toISOString(),
-        };
-      });
-    });
+    // Shared, layout-aware extraction (x_dom.js) - X's 2026-11-30 redesign
+    // removed the data-testid hooks this block used to read. Ads are skipped.
+    const newTweets = (await page.evaluate(extractTimelineTweets))
+      .filter((t) => !t.isAd)
+      .map((t) => ({
+        text: t.text,
+        displayName: t.displayName,
+        handle: t.handleDisplay,
+        timestamp: t.timestamp,
+        tweetUrl: t.tweetUrl,
+        imageUrls: t.imageUrls,
+        likes: t.likes,
+        retweets: t.retweets,
+        replies: t.replies,
+        scrapedAt: new Date().toISOString(),
+      }));
 
     let addedCount = 0;
     for (const tweet of newTweets) {
