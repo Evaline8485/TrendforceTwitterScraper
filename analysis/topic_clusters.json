@@ -1,61 +1,34 @@
 {
   "clusters": [
     {
-      "id": 13,
-      "label": "ai / image / 台積電 / spacex",
+      "id": 5,
+      "label": "ai / image / memory / semianalysis",
       "top_terms": [
         "ai",
         "image",
-        "台積電",
-        "spacex"
+        "memory",
+        "semianalysis"
       ],
-      "size": 6424,
+      "size": 6761,
       "accounts": {
-        "TrendForce": 336,
-        "dylan522p": 507,
-        "SemiAnalysis_": 1009,
-        "jukan05": 864,
-        "QQ_Timmy": 1125,
-        "technews_tw": 2583
+        "TrendForce": 397,
+        "dylan522p": 547,
+        "SemiAnalysis_": 1197,
+        "jukan05": 937,
+        "QQ_Timmy": 1238,
+        "technews_tw": 2445
       },
       "engagement_by_account": {
-        "TrendForce": 9885,
-        "dylan522p": 317238,
-        "SemiAnalysis_": 302847,
-        "jukan05": 618251,
-        "QQ_Timmy": 54727,
-        "technews_tw": 8398
+        "TrendForce": 11133,
+        "dylan522p": 343960,
+        "SemiAnalysis_": 364183,
+        "jukan05": 657681,
+        "QQ_Timmy": 60799,
+        "technews_tw": 7837
       }
     },
     {
-      "id": 7,
-      "label": "nvidia / ai / amd / rubin",
-      "top_terms": [
-        "nvidia",
-        "ai",
-        "amd",
-        "rubin"
-      ],
-      "size": 555,
-      "accounts": {
-        "TrendForce": 78,
-        "dylan522p": 39,
-        "SemiAnalysis_": 133,
-        "jukan05": 99,
-        "QQ_Timmy": 142,
-        "technews_tw": 64
-      },
-      "engagement_by_account": {
-        "TrendForce": 2098,
-        "dylan522p": 27246,
-        "SemiAnalysis_": 69967,
-        "jukan05": 89927,
-        "QQ_Timmy": 9586,
-        "technews_tw": 481
-      }
-    },
-    {
-      "id": 8,
+      "id": 1,
       "label": "trendforce / dram / nand / spot",
       "top_terms": [
         "trendforce",
@@ -63,153 +36,126 @@
         "nand",
         "spot"
       ],
-      "size": 540,
+      "size": 667,
       "accounts": {
-        "TrendForce": 260,
-        "dylan522p": 3,
-        "SemiAnalysis_": 7,
-        "jukan05": 78,
-        "QQ_Timmy": 110,
-        "technews_tw": 82
+        "TrendForce": 297,
+        "dylan522p": 4,
+        "SemiAnalysis_": 16,
+        "jukan05": 109,
+        "QQ_Timmy": 154,
+        "technews_tw": 87
       },
       "engagement_by_account": {
-        "TrendForce": 9235,
-        "dylan522p": 687,
-        "SemiAnalysis_": 841,
-        "jukan05": 51440,
-        "QQ_Timmy": 5363,
-        "technews_tw": 510
+        "TrendForce": 10916,
+        "dylan522p": 867,
+        "SemiAnalysis_": 2506,
+        "jukan05": 69436,
+        "QQ_Timmy": 7362,
+        "technews_tw": 535
       }
     },
     {
-      "id": 11,
-      "label": "memory / samsung / dram / micron",
+      "id": 10,
+      "label": "nvidia / ai / amd / rubin",
       "top_terms": [
-        "memory",
-        "samsung",
-        "dram",
-        "micron"
-      ],
-      "size": 376,
-      "accounts": {
-        "TrendForce": 134,
-        "dylan522p": 5,
-        "SemiAnalysis_": 66,
-        "jukan05": 138,
-        "QQ_Timmy": 30,
-        "technews_tw": 3
-      },
-      "engagement_by_account": {
-        "TrendForce": 4319,
-        "dylan522p": 2152,
-        "SemiAnalysis_": 13422,
-        "jukan05": 107645,
-        "QQ_Timmy": 1170,
-        "technews_tw": 15
-      }
-    },
-    {
-      "id": 5,
-      "label": "semianalysis / amd / ai / nvidia",
-      "top_terms": [
-        "semianalysis",
-        "amd",
+        "nvidia",
         "ai",
-        "nvidia"
+        "amd",
+        "rubin"
       ],
-      "size": 329,
+      "size": 608,
       "accounts": {
-        "TrendForce": 5,
-        "dylan522p": 52,
-        "SemiAnalysis_": 162,
-        "jukan05": 14,
-        "QQ_Timmy": 50,
-        "technews_tw": 46
+        "TrendForce": 93,
+        "dylan522p": 39,
+        "SemiAnalysis_": 159,
+        "jukan05": 95,
+        "QQ_Timmy": 155,
+        "technews_tw": 67
       },
       "engagement_by_account": {
-        "TrendForce": 108,
-        "dylan522p": 29580,
-        "SemiAnalysis_": 45071,
-        "jukan05": 10878,
-        "QQ_Timmy": 3433,
-        "technews_tw": 293
+        "TrendForce": 2543,
+        "dylan522p": 19502,
+        "SemiAnalysis_": 80390,
+        "jukan05": 87998,
+        "QQ_Timmy": 10870,
+        "technews_tw": 505
       }
     },
     {
       "id": 17,
-      "label": "tsmc / intel / samsung / foundry",
+      "label": "hbm / hynix / sk / samsung",
       "top_terms": [
-        "tsmc",
-        "intel",
-        "samsung",
-        "foundry"
+        "hbm",
+        "hynix",
+        "sk",
+        "samsung"
       ],
-      "size": 304,
+      "size": 443,
       "accounts": {
-        "TrendForce": 120,
-        "dylan522p": 10,
-        "SemiAnalysis_": 33,
-        "jukan05": 86,
-        "QQ_Timmy": 49,
-        "technews_tw": 6
+        "TrendForce": 89,
+        "dylan522p": 4,
+        "SemiAnalysis_": 44,
+        "jukan05": 190,
+        "QQ_Timmy": 71,
+        "technews_tw": 45
       },
       "engagement_by_account": {
-        "TrendForce": 3231,
-        "dylan522p": 11008,
-        "SemiAnalysis_": 7838,
-        "jukan05": 42615,
-        "QQ_Timmy": 3605,
-        "technews_tw": 96
+        "TrendForce": 4052,
+        "dylan522p": 1751,
+        "SemiAnalysis_": 11829,
+        "jukan05": 135577,
+        "QQ_Timmy": 4018,
+        "technews_tw": 179
       }
     },
     {
-      "id": 4,
-      "label": "ai / tw / 資料中心 / agent",
+      "id": 8,
+      "label": "ai / tw / 億美元 / agent",
       "top_terms": [
         "ai",
         "tw",
-        "資料中心",
+        "億美元",
         "agent"
       ],
-      "size": 297,
+      "size": 296,
       "accounts": {
         "QQ_Timmy": 23,
-        "technews_tw": 274
+        "technews_tw": 273
       },
       "engagement_by_account": {
         "QQ_Timmy": 1243,
-        "technews_tw": 841
+        "technews_tw": 840
       }
     },
     {
-      "id": 12,
-      "label": "hbm / dram / samsung / memory",
+      "id": 11,
+      "label": "tsmc / samsung / foundry / nm",
       "top_terms": [
-        "hbm",
-        "dram",
+        "tsmc",
         "samsung",
-        "memory"
+        "foundry",
+        "nm"
       ],
-      "size": 263,
+      "size": 274,
       "accounts": {
-        "TrendForce": 65,
-        "dylan522p": 2,
-        "SemiAnalysis_": 41,
-        "jukan05": 49,
-        "QQ_Timmy": 60,
-        "technews_tw": 46
+        "TrendForce": 111,
+        "dylan522p": 10,
+        "SemiAnalysis_": 31,
+        "jukan05": 75,
+        "QQ_Timmy": 42,
+        "technews_tw": 5
       },
       "engagement_by_account": {
-        "TrendForce": 2555,
-        "dylan522p": 347,
-        "SemiAnalysis_": 14928,
-        "jukan05": 26004,
-        "QQ_Timmy": 3834,
-        "technews_tw": 173
+        "TrendForce": 2911,
+        "dylan522p": 11216,
+        "SemiAnalysis_": 6616,
+        "jukan05": 37859,
+        "QQ_Timmy": 2907,
+        "technews_tw": 90
       }
     },
     {
-      "id": 15,
+      "id": 9,
       "label": "openai / anthropic / ai / claude",
       "top_terms": [
         "openai",
@@ -217,76 +163,26 @@
         "ai",
         "claude"
       ],
-      "size": 253,
+      "size": 273,
       "accounts": {
         "TrendForce": 2,
-        "dylan522p": 22,
-        "SemiAnalysis_": 15,
-        "jukan05": 39,
-        "QQ_Timmy": 17,
-        "technews_tw": 158
+        "dylan522p": 26,
+        "SemiAnalysis_": 18,
+        "jukan05": 44,
+        "QQ_Timmy": 22,
+        "technews_tw": 161
       },
       "engagement_by_account": {
         "TrendForce": 3,
-        "dylan522p": 27216,
-        "SemiAnalysis_": 9722,
-        "jukan05": 32617,
-        "QQ_Timmy": 742,
-        "technews_tw": 277
+        "dylan522p": 31967,
+        "SemiAnalysis_": 9976,
+        "jukan05": 37261,
+        "QQ_Timmy": 882,
+        "technews_tw": 290
       }
     },
     {
-      "id": 10,
-      "label": "image / ai / nvda / information",
-      "top_terms": [
-        "image",
-        "ai",
-        "nvda",
-        "information"
-      ],
-      "size": 221,
-      "accounts": {
-        "dylan522p": 8,
-        "SemiAnalysis_": 25,
-        "jukan05": 34,
-        "QQ_Timmy": 154
-      },
-      "engagement_by_account": {
-        "dylan522p": 4279,
-        "SemiAnalysis_": 17598,
-        "jukan05": 30516,
-        "QQ_Timmy": 2662
-      }
-    },
-    {
-      "id": 16,
-      "label": "hynix / sk / samsung / hbm",
-      "top_terms": [
-        "hynix",
-        "sk",
-        "samsung",
-        "hbm"
-      ],
-      "size": 221,
-      "accounts": {
-        "TrendForce": 24,
-        "dylan522p": 3,
-        "SemiAnalysis_": 11,
-        "jukan05": 147,
-        "QQ_Timmy": 28,
-        "technews_tw": 8
-      },
-      "engagement_by_account": {
-        "TrendForce": 1479,
-        "dylan522p": 1579,
-        "SemiAnalysis_": 3937,
-        "jukan05": 112724,
-        "QQ_Timmy": 1463,
-        "technews_tw": 38
-      }
-    },
-    {
-      "id": 1,
+      "id": 6,
       "label": "gpu / ai / cpu / nvidia",
       "top_terms": [
         "gpu",
@@ -294,99 +190,103 @@
         "cpu",
         "nvidia"
       ],
-      "size": 205,
+      "size": 230,
       "accounts": {
-        "TrendForce": 17,
-        "dylan522p": 9,
-        "SemiAnalysis_": 74,
-        "jukan05": 8,
-        "QQ_Timmy": 69,
-        "technews_tw": 28
-      },
-      "engagement_by_account": {
-        "TrendForce": 969,
-        "dylan522p": 4538,
-        "SemiAnalysis_": 26340,
-        "jukan05": 6726,
-        "QQ_Timmy": 4116,
-        "technews_tw": 177
-      }
-    },
-    {
-      "id": 6,
-      "label": "google / tpu / gemini / ai",
-      "top_terms": [
-        "google",
-        "tpu",
-        "gemini",
-        "ai"
-      ],
-      "size": 180,
-      "accounts": {
-        "TrendForce": 6,
-        "dylan522p": 8,
-        "SemiAnalysis_": 26,
+        "TrendForce": 18,
+        "dylan522p": 12,
+        "SemiAnalysis_": 83,
         "jukan05": 11,
-        "QQ_Timmy": 39,
-        "technews_tw": 90
+        "QQ_Timmy": 76,
+        "technews_tw": 30
       },
       "engagement_by_account": {
-        "TrendForce": 232,
-        "dylan522p": 7307,
-        "SemiAnalysis_": 11481,
-        "jukan05": 8179,
-        "QQ_Timmy": 2784,
-        "technews_tw": 276
+        "TrendForce": 1015,
+        "dylan522p": 5277,
+        "SemiAnalysis_": 27097,
+        "jukan05": 9444,
+        "QQ_Timmy": 4530,
+        "technews_tw": 181
       }
     },
     {
-      "id": 0,
-      "label": "revenue / billion / year / quarter",
+      "id": 4,
+      "label": "intel / emib / tsmc / cpu",
       "top_terms": [
-        "revenue",
-        "billion",
-        "year",
-        "quarter"
+        "intel",
+        "emib",
+        "tsmc",
+        "cpu"
+      ],
+      "size": 225,
+      "accounts": {
+        "TrendForce": 64,
+        "dylan522p": 14,
+        "SemiAnalysis_": 19,
+        "jukan05": 67,
+        "QQ_Timmy": 52,
+        "technews_tw": 9
+      },
+      "engagement_by_account": {
+        "TrendForce": 2226,
+        "dylan522p": 14887,
+        "SemiAnalysis_": 4833,
+        "jukan05": 36450,
+        "QQ_Timmy": 3487,
+        "technews_tw": 37
+      }
+    },
+    {
+      "id": 3,
+      "label": "image / ai / nvda / information",
+      "top_terms": [
+        "image",
+        "ai",
+        "nvda",
+        "information"
+      ],
+      "size": 222,
+      "accounts": {
+        "dylan522p": 8,
+        "SemiAnalysis_": 25,
+        "jukan05": 34,
+        "QQ_Timmy": 155
+      },
+      "engagement_by_account": {
+        "dylan522p": 4279,
+        "SemiAnalysis_": 17598,
+        "jukan05": 30516,
+        "QQ_Timmy": 2727
+      }
+    },
+    {
+      "id": 12,
+      "label": "semiconductor / semiconductors / equipment / samsung",
+      "top_terms": [
+        "semiconductor",
+        "semiconductors",
+        "equipment",
+        "samsung"
       ],
       "size": 168,
       "accounts": {
-        "TrendForce": 27,
-        "dylan522p": 4,
-        "SemiAnalysis_": 16,
-        "jukan05": 43,
-        "QQ_Timmy": 77,
-        "technews_tw": 1
-      },
-      "engagement_by_account": {
-        "TrendForce": 1036,
-        "dylan522p": 1657,
-        "SemiAnalysis_": 9742,
-        "jukan05": 17101,
-        "QQ_Timmy": 2333,
+        "TrendForce": 17,
+        "dylan522p": 13,
+        "SemiAnalysis_": 29,
+        "jukan05": 66,
+        "QQ_Timmy": 36,
         "technews_tw": 7
-      }
-    },
-    {
-      "id": 14,
-      "label": "億美元 / ai / 年增 / spacex",
-      "top_terms": [
-        "億美元",
-        "ai",
-        "年增",
-        "spacex"
-      ],
-      "size": 166,
-      "accounts": {
-        "QQ_Timmy": 83,
-        "technews_tw": 83
       },
       "engagement_by_account": {
-        "QQ_Timmy": 3633,
-        "technews_tw": 283
+        "TrendForce": 550,
+        "dylan522p": 9372,
+        "SemiAnalysis_": 7674,
+        "jukan05": 60128,
+        "QQ_Timmy": 1407,
+        "technews_tw": 13
       }
     },
     {
-      "id": 2,
+      "id": 13,
       "label": "iphone / 蘋果 / apple / pro",
       "top_terms": [
         "iphone",
@@ -394,130 +294,150 @@
         "apple",
         "pro"
       ],
-      "size": 161,
+      "size": 166,
       "accounts": {
-        "TrendForce": 18,
-        "SemiAnalysis_": 3,
-        "jukan05": 18,
+        "TrendForce": 19,
+        "SemiAnalysis_": 4,
+        "jukan05": 17,
         "QQ_Timmy": 17,
-        "technews_tw": 105
+        "technews_tw": 109
       },
       "engagement_by_account": {
-        "TrendForce": 210,
-        "SemiAnalysis_": 269,
-        "jukan05": 7632,
+        "TrendForce": 230,
+        "SemiAnalysis_": 693,
+        "jukan05": 5834,
         "QQ_Timmy": 1297,
-        "technews_tw": 349
+        "technews_tw": 355
       }
     },
     {
-      "id": 9,
-      "label": "早安 / 外電綜合整理 / 美系重申正向 / 美系升目標",
+      "id": 15,
+      "label": "台積電 / 魏哲家 / cowos / ai",
       "top_terms": [
-        "早安",
-        "外電綜合整理",
-        "美系重申正向",
-        "美系升目標"
+        "台積電",
+        "魏哲家",
+        "cowos",
+        "ai"
       ],
-      "size": 75,
+      "size": 156,
       "accounts": {
-        "QQ_Timmy": 75
+        "QQ_Timmy": 15,
+        "technews_tw": 141
       },
       "engagement_by_account": {
-        "QQ_Timmy": 4566
+        "QQ_Timmy": 1043,
+        "technews_tw": 781
       }
     },
     {
-      "id": 3,
-      "label": "qualcomm / intel / snapdragon / samsung",
+      "id": 16,
+      "label": "spacex / 馬斯克 / ipo / 億美元",
       "top_terms": [
-        "qualcomm",
-        "intel",
-        "snapdragon",
-        "samsung"
+        "spacex",
+        "馬斯克",
+        "ipo",
+        "億美元"
       ],
-      "size": 57,
+      "size": 108,
       "accounts": {
-        "TrendForce": 15,
-        "dylan522p": 6,
-        "SemiAnalysis_": 5,
-        "jukan05": 19,
-        "QQ_Timmy": 7,
-        "technews_tw": 5
+        "TrendForce": 1,
+        "dylan522p": 1,
+        "SemiAnalysis_": 1,
+        "jukan05": 2,
+        "QQ_Timmy": 16,
+        "technews_tw": 87
       },
       "engagement_by_account": {
-        "TrendForce": 233,
-        "dylan522p": 9855,
-        "SemiAnalysis_": 1417,
-        "jukan05": 8362,
-        "QQ_Timmy": 297,
-        "technews_tw": 3
+        "TrendForce": 14,
+        "dylan522p": 1611,
+        "SemiAnalysis_": 2025,
+        "jukan05": 2433,
+        "QQ_Timmy": 1074,
+        "technews_tw": 216
+      }
+    },
+    {
+      "id": 14,
+      "label": "億元 / 年增 / 季增 / eps",
+      "top_terms": [
+        "億元",
+        "年增",
+        "季增",
+        "eps"
+      ],
+      "size": 102,
+      "accounts": {
+        "QQ_Timmy": 52,
+        "technews_tw": 50
+      },
+      "engagement_by_account": {
+        "QQ_Timmy": 1464,
+        "technews_tw": 241
+      }
+    },
+    {
+      "id": 7,
+      "label": "美國 / ai / 輝達 / 黃仁勳",
+      "top_terms": [
+        "美國",
+        "ai",
+        "輝達",
+        "黃仁勳"
+      ],
+      "size": 50,
+      "accounts": {
+        "QQ_Timmy": 6,
+        "technews_tw": 44
+      },
+      "engagement_by_account": {
+        "QQ_Timmy": 166,
+        "technews_tw": 87
+      }
+    },
+    {
+      "id": 2,
+      "label": "預計 / 機器人 / 日宣布 / 億美元",
+      "top_terms": [
+        "預計",
+        "機器人",
+        "日宣布",
+        "億美元"
+      ],
+      "size": 36,
+      "accounts": {
+        "QQ_Timmy": 14,
+        "technews_tw": 22
+      },
+      "engagement_by_account": {
+        "QQ_Timmy": 837,
+        "technews_tw": 30
+      }
+    },
+    {
+      "id": 0,
+      "label": "尊敬的客戶 / 主旨 / image / 您好",
+      "top_terms": [
+        "尊敬的客戶",
+        "主旨",
+        "image",
+        "您好"
+      ],
+      "size": 14,
+      "accounts": {
+        "QQ_Timmy": 14
+      },
+      "engagement_by_account": {
+        "QQ_Timmy": 741
       }
     }
   ],
   "gaps": [
     {
-      "cluster_id": 13,
-      "label": "ai / image / 台積電 / spacex",
-      "own_count": 336,
-      "competitor_count": 6088,
-      "competitor_engagement": 1301461,
-      "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
-      "cluster_id": 7,
-      "label": "nvidia / ai / amd / rubin",
-      "own_count": 78,
-      "competitor_count": 477,
-      "competitor_engagement": 197207,
-      "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
-      "cluster_id": 16,
-      "label": "hynix / sk / samsung / hbm",
-      "own_count": 24,
-      "competitor_count": 197,
-      "competitor_engagement": 119741,
-      "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
       "cluster_id": 5,
-      "label": "semianalysis / amd / ai / nvidia",
-      "own_count": 5,
-      "competitor_count": 324,
-      "competitor_engagement": 89255,
-      "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
-      "cluster_id": 15,
-      "label": "openai / anthropic / ai / claude",
-      "own_count": 2,
-      "competitor_count": 251,
-      "competitor_engagement": 70574,
+      "label": "ai / image / memory / semianalysis",
+      "own_count": 397,
+      "competitor_count": 6364,
+      "competitor_engagement": 1434460,
       "competitors_covering": [
         "dylan522p",
         "SemiAnalysis_",
@@ -528,66 +448,12 @@
     },
     {
       "cluster_id": 10,
-      "label": "image / ai / nvda / information",
-      "own_count": 0,
-      "competitor_count": 221,
-      "competitor_engagement": 55055,
+      "label": "nvidia / ai / amd / rubin",
+      "own_count": 93,
+      "competitor_count": 515,
+      "competitor_engagement": 199265,
       "competitors_covering": [
         "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy"
-      ]
-    },
-    {
-      "cluster_id": 1,
-      "label": "gpu / ai / cpu / nvidia",
-      "own_count": 17,
-      "competitor_count": 188,
-      "competitor_engagement": 41897,
-      "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
-      "cluster_id": 0,
-      "label": "revenue / billion / year / quarter",
-      "own_count": 27,
-      "competitor_count": 141,
-      "competitor_engagement": 30840,
-      "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
-      "cluster_id": 6,
-      "label": "google / tpu / gemini / ai",
-      "own_count": 6,
-      "competitor_count": 174,
-      "competitor_engagement": 30027,
-      "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
-      "cluster_id": 2,
-      "label": "iphone / 蘋果 / apple / pro",
-      "own_count": 18,
-      "competitor_count": 143,
-      "competitor_engagement": 9547,
-      "competitors_covering": [
         "SemiAnalysis_",
         "jukan05",
         "QQ_Timmy",
@@ -596,44 +462,10 @@
     },
     {
       "cluster_id": 9,
-      "label": "早安 / 外電綜合整理 / 美系重申正向 / 美系升目標",
-      "own_count": 0,
-      "competitor_count": 75,
-      "competitor_engagement": 4566,
-      "competitors_covering": [
-        "QQ_Timmy"
-      ]
-    },
-    {
-      "cluster_id": 14,
-      "label": "億美元 / ai / 年增 / spacex",
-      "own_count": 0,
-      "competitor_count": 166,
-      "competitor_engagement": 3916,
-      "competitors_covering": [
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    },
-    {
-      "cluster_id": 4,
-      "label": "ai / tw / 資料中心 / agent",
-      "own_count": 0,
-      "competitor_count": 297,
-      "competitor_engagement": 2084,
-      "competitors_covering": [
-        "QQ_Timmy",
-        "technews_tw"
-      ]
-    }
-  ],
-  "suggested_entry_points": [
-    {
-      "cluster_id": 13,
-      "label": "ai / image / 台積電 / spacex",
-      "own_count": 336,
-      "competitor_count": 6088,
-      "competitor_engagement": 1301461,
+      "label": "openai / anthropic / ai / claude",
+      "own_count": 2,
+      "competitor_count": 271,
+      "competitor_engagement": 80376,
       "competitors_covering": [
         "dylan522p",
         "SemiAnalysis_",
@@ -643,13 +475,53 @@
       ]
     },
     {
-      "cluster_id": 7,
-      "label": "nvidia / ai / amd / rubin",
-      "own_count": 78,
-      "competitor_count": 477,
-      "competitor_engagement": 197207,
+      "cluster_id": 12,
+      "label": "semiconductor / semiconductors / equipment / samsung",
+      "own_count": 17,
+      "competitor_count": 151,
+      "competitor_engagement": 78594,
       "competitors_covering": [
         "dylan522p",
+        "SemiAnalysis_",
+        "jukan05",
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 3,
+      "label": "image / ai / nvda / information",
+      "own_count": 0,
+      "competitor_count": 222,
+      "competitor_engagement": 55120,
+      "competitors_covering": [
+        "dylan522p",
+        "SemiAnalysis_",
+        "jukan05",
+        "QQ_Timmy"
+      ]
+    },
+    {
+      "cluster_id": 6,
+      "label": "gpu / ai / cpu / nvidia",
+      "own_count": 18,
+      "competitor_count": 212,
+      "competitor_engagement": 46529,
+      "competitors_covering": [
+        "dylan522p",
+        "SemiAnalysis_",
+        "jukan05",
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 13,
+      "label": "iphone / 蘋果 / apple / pro",
+      "own_count": 19,
+      "competitor_count": 147,
+      "competitor_engagement": 8179,
+      "competitors_covering": [
         "SemiAnalysis_",
         "jukan05",
         "QQ_Timmy",
@@ -658,10 +530,10 @@
     },
     {
       "cluster_id": 16,
-      "label": "hynix / sk / samsung / hbm",
-      "own_count": 24,
-      "competitor_count": 197,
-      "competitor_engagement": 119741,
+      "label": "spacex / 馬斯克 / ipo / 億美元",
+      "own_count": 1,
+      "competitor_count": 107,
+      "competitor_engagement": 7359,
       "competitors_covering": [
         "dylan522p",
         "SemiAnalysis_",
@@ -671,31 +543,139 @@
       ]
     },
     {
-      "cluster_id": 5,
-      "label": "semianalysis / amd / ai / nvidia",
-      "own_count": 5,
-      "competitor_count": 324,
-      "competitor_engagement": 89255,
+      "cluster_id": 8,
+      "label": "ai / tw / 億美元 / agent",
+      "own_count": 0,
+      "competitor_count": 296,
+      "competitor_engagement": 2083,
       "competitors_covering": [
-        "dylan522p",
-        "SemiAnalysis_",
-        "jukan05",
         "QQ_Timmy",
         "technews_tw"
       ]
     },
     {
       "cluster_id": 15,
-      "label": "openai / anthropic / ai / claude",
-      "own_count": 2,
-      "competitor_count": 251,
-      "competitor_engagement": 70574,
+      "label": "台積電 / 魏哲家 / cowos / ai",
+      "own_count": 0,
+      "competitor_count": 156,
+      "competitor_engagement": 1824,
+      "competitors_covering": [
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 14,
+      "label": "億元 / 年增 / 季增 / eps",
+      "own_count": 0,
+      "competitor_count": 102,
+      "competitor_engagement": 1705,
+      "competitors_covering": [
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 2,
+      "label": "預計 / 機器人 / 日宣布 / 億美元",
+      "own_count": 0,
+      "competitor_count": 36,
+      "competitor_engagement": 867,
+      "competitors_covering": [
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 0,
+      "label": "尊敬的客戶 / 主旨 / image / 您好",
+      "own_count": 0,
+      "competitor_count": 14,
+      "competitor_engagement": 741,
+      "competitors_covering": [
+        "QQ_Timmy"
+      ]
+    },
+    {
+      "cluster_id": 7,
+      "label": "美國 / ai / 輝達 / 黃仁勳",
+      "own_count": 0,
+      "competitor_count": 50,
+      "competitor_engagement": 253,
+      "competitors_covering": [
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    }
+  ],
+  "suggested_entry_points": [
+    {
+      "cluster_id": 5,
+      "label": "ai / image / memory / semianalysis",
+      "own_count": 397,
+      "competitor_count": 6364,
+      "competitor_engagement": 1434460,
       "competitors_covering": [
         "dylan522p",
         "SemiAnalysis_",
         "jukan05",
         "QQ_Timmy",
         "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 10,
+      "label": "nvidia / ai / amd / rubin",
+      "own_count": 93,
+      "competitor_count": 515,
+      "competitor_engagement": 199265,
+      "competitors_covering": [
+        "dylan522p",
+        "SemiAnalysis_",
+        "jukan05",
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 9,
+      "label": "openai / anthropic / ai / claude",
+      "own_count": 2,
+      "competitor_count": 271,
+      "competitor_engagement": 80376,
+      "competitors_covering": [
+        "dylan522p",
+        "SemiAnalysis_",
+        "jukan05",
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 12,
+      "label": "semiconductor / semiconductors / equipment / samsung",
+      "own_count": 17,
+      "competitor_count": 151,
+      "competitor_engagement": 78594,
+      "competitors_covering": [
+        "dylan522p",
+        "SemiAnalysis_",
+        "jukan05",
+        "QQ_Timmy",
+        "technews_tw"
+      ]
+    },
+    {
+      "cluster_id": 3,
+      "label": "image / ai / nvda / information",
+      "own_count": 0,
+      "competitor_count": 222,
+      "competitor_engagement": 55120,
+      "competitors_covering": [
+        "dylan522p",
+        "SemiAnalysis_",
+        "jukan05",
+        "QQ_Timmy"
       ]
     }
   ]
