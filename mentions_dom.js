@@ -12,9 +12,10 @@
 //   long post  cut, with a "Show more" button inside the text block; the click
 //              fills in the rest in place
 //   Article    no text block; title and first lines sit in a link to the post
-//   counts     [role="group"][aria-label="1 reply, 6 likes, 1 bookmark"]:
+//   counts     aria-label="1 reply, 6 likes, 1 bookmark" on the row of buttons:
 //              only the ones above 0 are listed, and views are not shown at
-//              all. No label at all = every count is 0
+//              all. No label at all = every count is 0. Found by its wording,
+//              since a video player can have a labelled row of buttons too
 
 // Runs in the page (page.evaluate) - must stay self-contained.
 function readSearchPosts() {
@@ -44,8 +45,9 @@ function readSearchPosts() {
     const quoteHref = quote ? (quote.getAttribute('data-href') || '') : '';
     const nameEl = all(`a[href="/${handle}" i] div[dir="auto"]`)[0];
 
-    const group = all('[role="group"]').find((n) => n.querySelector('button'));
-    const label = (group && group.getAttribute('aria-label')) || '';
+    const stats = all('[aria-label]').find((n) => n.nodeName !== 'BUTTON'
+      && /^\s*[\d.,]+[KMB]?\s+(?:repl(?:y|ies)|reposts?|quotes?|likes?|bookmarks?|views?)\b/i.test(n.getAttribute('aria-label')));
+    const label = stats ? stats.getAttribute('aria-label') : '';
     const count = (word) => {
       const hit = label.match(new RegExp(`([\\d,.]+)([KMB]?)\\s+${word}\\b`, 'i'));
       if (!hit) return 0;
@@ -70,7 +72,7 @@ function readSearchPosts() {
       likes: count('likes?'),
       reposts: count('reposts?'),
       comments: count('repl(?:y|ies)'),
-      hasStats: Boolean(group),
+      hasStats: Boolean(stats),
       isAd: leaves.some((n) => !inText(n) && /^(Ad|Promoted|Ad from \S+)$/i.test((n.textContent || '').trim())),
       section,
     });

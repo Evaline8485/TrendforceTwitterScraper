@@ -72,6 +72,12 @@ test('counts: short forms, reposts, and no label at all meaning zero', async () 
   assert.deepEqual([b.comments, b.reposts, b.likes, b.hasStats], [0, 0, 0, false]);
 });
 
+test('counts of a video post are not taken from its player', async () => {
+  const player = '<div role="group" aria-label="Video player, 2 likes hidden"><button aria-label="Play"></button></div>';
+  const [v] = await read([row(0, { body: words('TrendForce') + player, stats: '1 repost, 12 likes' })]);
+  assert.deepEqual([v.likes, v.reposts], [12, 1]);
+});
+
 test('a translated post has no lang attribute; its text and original language are read', async () => {
   const [r] = await read([row(0, {
     body: `<div><div><span>Translated from Japanese</span><button>Show original</button></div></div>${words('TrendForce’s updated report', { lang: '' })}`,

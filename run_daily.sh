@@ -119,6 +119,11 @@ if ! grep -q "@TrendForce: scraping recent tweets" "$ACCOUNTS_LOG" || grep -q "\
     FAILURES+=("TrendForce not scraped")
   fi
 fi
+# Zeros look like data: when X changed how it words these counts in December
+# 2026, every post was stored with 0 likes for two weeks before anyone noticed.
+if grep -q "No likes, reposts or replies on any of the" "$ACCOUNTS_LOG"; then
+  FAILURES+=("X likes and reposts all read as 0")
+fi
 rm -f "$ACCOUNTS_LOG"
 
 # Watchlist/competitor scraping used to run every slot (6x/day, same as

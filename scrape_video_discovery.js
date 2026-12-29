@@ -31,6 +31,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { LOGGED_IN_SELECTOR, TIMELINE_ITEM_SELECTOR, extractTimelineTweets } = require('./x_dom');
+const { refreshedCounts } = require('./post_counts');
 const { toTaiwanISOString } = require('./tz_util');
 
 const sinceArg = process.argv.includes('--since') ? process.argv[process.argv.indexOf('--since') + 1] : null;
@@ -208,16 +209,17 @@ function writeDiscoveryCsv(tweets) {
       const cols = line.match(/(".*?"|[^,]+)(?=,|$)/g) || [];
       const unq = (s) => (s || '').replace(/^"|"$/g, '').replace(/""/g, '"');
       const url = unq(cols[5]);
-      if (url) existingByUrl.set(url, line);
+      if (url) existingByUrl.set(url, { line, views: cols[2], likes: cols[3], retweets: cols[4] });
     }
   }
 
   for (const t of tweets) {
-    const row = [t.timestamp, safe(t.handle), t.views || '0', t.likes, t.retweets, safe(t.tweetUrl), safe(t.text), safe(t.topic || '')].join(',');
-    existingByUrl.set(t.tweetUrl, row);
+    const { views, likes, retweets } = refreshedCounts(existingByUrl.get(t.tweetUrl) || {}, t);
+    const line = [t.timestamp, safe(t.handle), views, likes, retweets, safe(t.tweetUrl), safe(t.text), safe(t.topic || '')].join(',');
+    existingByUrl.set(t.tweetUrl, { line, views, likes, retweets });
   }
 
-  const body = Array.from(existingByUrl.values()).join('\n');
+  const body = Array.from(existingByUrl.values(), (stored) => stored.line).join('\n');
   fs.writeFileSync(outFile, header + body + (body ? '\n' : ''));
   console.log(`\nWrote ${outFile} (${existingByUrl.size} total video posts discovered)`);
 }

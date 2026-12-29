@@ -16,8 +16,9 @@
 //   post           [role="link"][data-href="/<handle>/status/<id>"]  - the first
 //                  one in the row is the post itself, later ones are quotes
 //   text           div[dir="auto"][lang] belonging to that post
-//   stats          one element with aria-label like
-//                  "43 replies, 154 reposts, 1160 likes, 90 bookmarks, 69375 views"
+//   stats          one element with aria-label like "43 replies, 154 reposts,
+//                  1160 likes, 90 bookmarks". A count of 0 is left out, and so
+//                  are views since mid-December 2026 (they came last)
 //   time           not in the DOM as a timestamp any more - taken from the
 //                  status id, which is a Snowflake: (id >> 22) + 1288834974657
 //                  is the creation time in ms. Exact, and layout-proof.
@@ -97,12 +98,19 @@ function extractTimelineTweets() {
     const ownedByPost = (node) => node.closest('[data-href*="/status/"]') === post;
 
     const textEl = Array.from(post.querySelectorAll('div[dir="auto"][lang]')).find(ownedByPost);
+    // The label on the post's row of buttons. It lists only the counts above
+    // 0, so any one of them can be missing (all of them, when nothing has
+    // happened yet) - match on its wording, never on a particular count being
+    // there. A video player may have a labelled group of its own.
     const statsEl = Array.from(post.querySelectorAll('[aria-label]'))
-      .find((n) => ownedByPost(n) && /\bviews?\b/i.test(n.getAttribute('aria-label')) && /\blikes?\b/i.test(n.getAttribute('aria-label')));
+      .find((n) => ownedByPost(n) && n.nodeName !== 'BUTTON'
+        && /^\s*[\d.,]+[KMB]?\s+(?:repl(?:y|ies)|reposts?|quotes?|likes?|bookmarks?|views?)\b/i.test(n.getAttribute('aria-label')));
     const label = statsEl ? statsEl.getAttribute('aria-label') : '';
     const count = (word) => {
-      const hit = label.match(new RegExp(`([\\d,]+)\\s+${word}`, 'i'));
-      return hit ? hit[1].replace(/,/g, '') : '0';
+      const hit = label.match(new RegExp(`([\\d.,]+)([KMB]?)\\s+${word}\\b`, 'i'));
+      if (!hit) return '0';
+      const unit = { K: 1e3, M: 1e6, B: 1e9 }[hit[2].toUpperCase()] || 1;
+      return String(Math.round(parseFloat(hit[1].replace(/,/g, '')) * unit));
     };
     // A repost label sits in the row above the post, outside the post's own
     // link block - read only that text, so a display name or post text

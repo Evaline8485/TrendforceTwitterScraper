@@ -96,8 +96,7 @@ function loadTop30Handles() {
   } catch {
     return [];
   }
-  const posts = (data[TOP30_RANGE] || []).slice();
-  posts.sort((a, b) => (b.views || 0) - (a.views || 0));
+  const posts = data[TOP30_RANGE] || []; // already in the order the page shows
   const handles = [];
   const seen = new Set();
   for (const p of posts) {

@@ -121,7 +121,7 @@ def load_csv(handle):
             retweets = parse_count(row.get('retweets', '0'))
             replies  = parse_count(row.get('replies', '0'))
             raw_views = row.get('views', '').strip()
-            views    = parse_count(raw_views) if raw_views else None
+            views    = parse_count(raw_views) or None  # 0 = X didn't show it: every post has at least one
             interaction = likes + retweets + replies
 
             ts = row.get('timestamp', '')

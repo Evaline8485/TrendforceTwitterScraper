@@ -5,6 +5,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const { toTaiwanISOString } = require('./tz_util');
 const { LOGGED_IN_SELECTOR, TIMELINE_ITEM_SELECTOR, extractTimelineTweets, scrollToLastTimelineItem } = require('./x_dom');
+const { countOf, refreshedCounts, countsLookBroken } = require('./post_counts');
 
 const SESSION_FILE = path.join(__dirname, 'session.json');
 const CSV_DIR = path.join(__dirname, 'csv');
@@ -175,6 +176,8 @@ function parseCsvLine(line) {
 const unquote = (s) => (s || '').replace(/^"|"$/g, '').replace(/""/g, '"');
 
 const UPDATE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+const postsRead = []; // every post seen in this run, for the check at the end of main()
 
 // Optional backfill window: X_SEARCH_SINCE / X_SEARCH_UNTIL (YYYY-MM-DD,
 // until exclusive) scrape X's Latest search for from:<handle> in that range
@@ -360,6 +363,10 @@ async function main() {
     if (failedAccounts.length) {
       console.log(`\nCompleted with failures on: ${failedAccounts.join(', ')}`);
     }
+    // run_daily.sh looks for this line
+    if (countsLookBroken(postsRead)) {
+      console.log(`\n  [!] No likes, reposts or replies on any of the ${postsRead.length} posts read - X has probably changed its page again (see x_dom.js).`);
+    }
   } catch (err) {
     console.error('Error:', err.message);
     if (!page.isClosed()) {
@@ -378,7 +385,7 @@ async function scrapeOneAccount(page, handle) {
 
   // Load existing rows, keyed by tweetUrl, so we can refresh stats in place.
   // Self-heals duplicate rows left behind by prior overlapping scrape runs:
-  // if a URL already appeared, keep whichever row has higher views and
+  // if a URL already appeared, keep whichever row has the higher counts and
   // drop the other instead of silently leaving both in the file.
   const existingByUrl = new Map(); // url -> { cols, idx }
   const existingLines = [];
@@ -397,9 +404,8 @@ async function scrapeOneAccount(page, handle) {
         continue;
       }
       dupesFound++;
-      const priorViews = parseFollowerCount(prior.cols[1]) || 0;
-      const thisViews = parseFollowerCount(cols[1]) || 0;
-      if (thisViews > priorViews) {
+      const counts = (row) => row.slice(1, 5).reduce((sum, value) => sum + countOf(value), 0);
+      if (counts(cols) > counts(prior.cols)) {
         droppedIdx.add(prior.idx);
         existingByUrl.set(url, { cols, idx });
       } else {
@@ -423,6 +429,7 @@ async function scrapeOneAccount(page, handle) {
   // trading run frequency back for per-run depth instead.
   const maxScrolls = parseInt(process.env.MAX_SCROLLS, 10) || 5;
   const tweets = await scrapeTimeline(page, handle, maxScrolls);
+  postsRead.push(...tweets);
 
   // Split into: brand-new tweets to enrich+append, and existing tweets
   // (posted within the last 7 days) whose stats we refresh in place —
@@ -445,10 +452,12 @@ async function scrapeOneAccount(page, handle) {
     if (existing) {
       const age = now - new Date(t.timestamp).getTime();
       if (age <= UPDATE_WINDOW_MS) {
-        existing.cols[1] = t.views || '0';
-        existing.cols[2] = t.likes;
-        existing.cols[3] = t.retweets;
-        existing.cols[4] = t.replies;
+        const [, views, likes, retweets, replies] = existing.cols;
+        const counts = refreshedCounts({ views, likes, retweets, replies }, t);
+        existing.cols[1] = counts.views;
+        existing.cols[2] = counts.likes;
+        existing.cols[3] = counts.retweets;
+        existing.cols[4] = counts.replies;
         existing.cols[5] = t.hasImages ? 'yes' : 'no';
         // hasVideo is appended as column 10 (added after every other column
         // was already in place) - assigning past the end of an older row's

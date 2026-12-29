@@ -76,6 +76,24 @@ test('new layout: posts, exact counts, time from the status id', async () => {
   assert.equal(repost.isRetweet, true);
 });
 
+// Since 2026-12-09..15 the label lists only the counts above 0, and no views.
+test('counts: any of them can be missing from the label, or all of them', async () => {
+  const post = (i, stats, more = {}) => row(i, { handle: 'a', id: `212748698343381446${i}`, name: 'A', text: 'x', stats, ...more });
+  await page.setContent(`<ul>
+    ${post(0, '1 reply, 6 likes, 1 bookmark')}
+    ${post(1, '1 repost')}
+    ${post(2, '1.2K reposts, 3,401 likes, 2M views')}
+    ${post(3, '', { extra: '<button aria-label="0 Likes. Like"></button>' })}
+    ${post(4, '10 likes', { extra: '<div role="group" aria-label="Video player, 2 views of the chip"><button aria-label="Play"></button></div>' })}
+    ${post(5, '7 likes', { extra: '<div data-href="/other/status/1"><div aria-label="99 replies, 99 likes"></div></div>' })}
+    </ul>`);
+  const tweets = await page.evaluate(xdom.extractTimelineTweets);
+  assert.deepEqual(tweets.map((t) => [t.replies, t.retweets, t.likes]), [
+    ['1', '0', '6'], ['0', '1', '0'], ['0', '1200', '3401'], ['0', '0', '0'], ['0', '0', '10'], ['0', '0', '7'],
+  ]);
+  assert.equal(tweets[2].views, '2000000');
+});
+
 test('new layout: logged-in marker and profile header', async () => {
   await page.setContent(NEW_PAGE);
   assert.ok(await page.$(xdom.LOGGED_IN_SELECTOR));
