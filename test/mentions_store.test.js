@@ -71,6 +71,16 @@ test('merge: text is capped, so one long post cannot bloat the file - and never 
   assert.ok(p.text.isWellFormed() && p.author.isWellFormed(), 'Python cannot write half a character to a file');
 });
 
+test('merge: a very long post that names us far down keeps that part', () => {
+  const text = `Morning brief 📈 ${'a '.repeat(2500)}according to 集邦科技, prices rise ${'b '.repeat(2500)}`;
+  const [p] = mergePosts([], [post(1, { text })], NOW);
+  assert.ok(p.text.startsWith('Morning brief') && /according to 集邦科技, prices rise/.test(p.text));
+  assert.ok([...p.text].length <= 2000 && p.text.isWellFormed());
+  // just past the cap: the two parts do not overlap
+  const near = mergePosts([], [post(1, { text: `${'c'.repeat(1995)}TrendForce${'d'.repeat(900)}` })], NOW)[0].text;
+  assert.ok(near.includes('TrendForce') && near.length <= 2000);
+});
+
 test('gaps: the stretches nobody read, from the days that still matter', () => {
   const c = [['2026-12-20T00:00:00.000Z', '2026-12-21T00:00:00.000Z'], ['2026-12-22T00:00:00.000Z', '2026-12-27T00:00:00.000Z'],
     ['2026-12-28T00:00:00.000Z', '2026-12-29T00:00:00.000Z']];

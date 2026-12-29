@@ -52,11 +52,20 @@ function unreadGaps(coverage, sinceMs) {
     .filter((gap) => gap.toMs > sinceMs);
 }
 
-// By whole characters: half an emoji at the cut would be text that
-// TrendForceDash can't write to a file. toWellFormed() does the same for one
-// that was broken before it got here.
+// Caps a very long post. If it only names TrendForce further down, the part
+// around the name is kept instead of the end. By whole characters: half an
+// emoji at the cut would be text that TrendForceDash can't write to a file
+// (toWellFormed() does the same for one that was broken before it got here).
 function cutText(text) {
-  return [...String(text || '').toWellFormed()].slice(0, MAX_TEXT_CHARS).join('');
+  const whole = String(text || '').toWellFormed();
+  const chars = [...whole];
+  if (chars.length <= MAX_TEXT_CHARS) return whole;
+  const start = chars.slice(0, MAX_TEXT_CHARS).join('');
+  const at = Math.min(...NAME_PATTERNS.map((re) => whole.search(re)).filter((i) => i >= 0));
+  if (namesTrendForce(start) || !Number.isFinite(at)) return start;
+  const named = [...whole.slice(0, at)].length;
+  const half = MAX_TEXT_CHARS / 2;
+  return `${chars.slice(0, half).join('')}\n…\n${chars.slice(Math.max(half, named - half / 2), named + half / 2 - 3).join('')}`;
 }
 
 // A post seen again keeps when it was first seen and takes the fresh counts
