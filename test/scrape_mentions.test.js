@@ -127,6 +127,8 @@ test('expanding: only a cut post that does not name us yet, and never twice', as
   const [a, b] = await page.evaluate(readSearchPosts);
   assert.equal(a.text, 'TrendForce says a lot', 'the button caption is not part of the text');
   assert.equal(b.text, 'A long story that ends with 集邦 data');
+  assert.equal(toMention(a).text, 'TrendForce says a lot…', 'saved without its end, and says so');
+  assert.equal(toMention(b).text, 'A long story that ends with 集邦 data');
 });
 
 test('a post translated from Chinese is switched back to the original; other languages stay translated', async () => {

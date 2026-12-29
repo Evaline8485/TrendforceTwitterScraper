@@ -103,7 +103,7 @@ function toMention(row) {
     author: row.author || `@${row.handle}`,
     handle: row.handle,
     author_url: `https://x.com/${row.handle}`,
-    text: row.text || row.article,
+    text: (row.text || row.article) + (row.cut ? '…' : ''), // a long post that names us early is not opened up
     lang: row.lang,
     translated_from: row.translatedFrom,
     how,
