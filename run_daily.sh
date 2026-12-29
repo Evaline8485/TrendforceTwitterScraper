@@ -132,6 +132,11 @@ else
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Skipping watchlist/competitor scrape (once/day, 00:30 slot only)."
 fi
 npm run scrape:video-discovery || { echo "[WARN] scrape:video-discovery failed"; FAILURES+=("video discovery scrape"); }
+# Who names TrendForce, anywhere on X (2026-12-29) - TrendForceDash shows them
+# in the Sentiment tab's heatmap panel. Only logged, never alerted: a failed
+# search loses nothing, since the next run reads back to where the last one
+# that worked had started.
+npm run scrape:mentions || echo "[WARN] scrape:mentions failed (not alerted - the next run catches up)"
 
 # Scoped to just the dashboard's current top 30 (--top30) instead of the
 # whole ~2900-account pool - the full sweep (up to 100 profile visits/run,
