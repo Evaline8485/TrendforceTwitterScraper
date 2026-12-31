@@ -52,18 +52,7 @@ schedule_next_wake() {
 }
 schedule_next_wake
 
-# schedule_next_wake above only fixes the Mac being fully asleep BEFORE this
-# run's own start time - it does nothing once the run is actually in
-# progress. Found 2026-07-27 (TrendforceFacebookScraper/run_all.sh): a run
-# left unattended can drift into Deep Idle/Power Nap dark-wake cycling
-# mid-scrape, throttling network access and making page loads/scrolls crawl
-# for hours instead of minutes. caffeinate -i -w $$ blocks idle sleep for
-# exactly this script's own lifetime (tied to our PID, so it exits on its
-# own when we do); doesn't override a user-initiated sleep, only the
-# automatic idle path.
-caffeinate -i -w $$ &
-disown
-
+# TrendForceDash/catchup_missed_runs.py goes by this line and the last one.
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting daily run..."
 
 # Captured once, at the START of the run - found 2026-07-27: checking
@@ -75,6 +64,30 @@ echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting daily run..."
 # not whatever hour happens to be current whenever execution reaches it.
 RUN_HOUR=$(date +%H)
 
+# Sibling repo, same convention as its sync_data.sh's TWITTER_SRC/etc.
+DASH_DIR="$(cd ../TrendForceDash 2>/dev/null && pwd)"
+
+# launchd starts a due run in the few seconds the Mac wakes for at night, or
+# before Wi-Fi is back. In December 2026 that cost nearly every 00:30 run and
+# seven daytime ones, so since 2026-12-31 nothing is read before the Mac has
+# been awake and online for a minute. Opens no page. Without the helper the run
+# just goes ahead.
+wait_until_awake() {
+  [ -f "$DASH_DIR/wait_until_awake.py" ] || return 0
+  python3 "$DASH_DIR/wait_until_awake.py" x.com || echo "[WARN] wait_until_awake.py failed - going ahead."
+}
+wait_until_awake
+
+# Found 2026-07-27 (TrendforceFacebookScraper/run_all.sh): a run left
+# unattended can drift into Deep Idle/Power Nap dark-wake cycling
+# mid-scrape, throttling network access and making page loads/scrolls crawl
+# for hours instead of minutes. caffeinate -i -w $$ blocks idle sleep for
+# exactly this script's own lifetime (tied to our PID, so it exits on its
+# own when we do); doesn't override a user-initiated sleep, only the
+# automatic idle path. After the wait: no need to keep the Mac up for that.
+caffeinate -i -w $$ &
+disown
+
 FAILURES=()
 
 # TrendForce/watchlist mention search (npm run scrape) is no longer
@@ -84,39 +97,30 @@ FAILURES=()
 # without running the mention search itself.
 npm run login || { echo "[WARN] login/session refresh failed"; FAILURES+=("login"); }
 
-# Capture scrape:accounts output (while still streaming it to cron.log as
-# before) so we can verify @TrendForce was actually attempted — checking
-# "did the CSV change" isn't reliable, since a run with genuinely nothing
-# new/updated for TrendForce in that window won't touch the file at all
-# even though it scraped successfully.
+# Accounts that could not be read (lid closed halfway, a page that timed out)
+# get one more try, once the Mac is awake and online again. Only those it names:
+# no account is read twice in a run. Until 2026-12-31 only @TrendForce had a
+# second try, and a run in which X did not open at all reported nothing.
 ACCOUNTS_LOG=$(mktemp)
-npm run scrape:accounts 2>&1 | tee "$ACCOUNTS_LOG"
-ACCOUNTS_EXIT=${PIPESTATUS[0]:-$?}
-if [ "$ACCOUNTS_EXIT" -ne 0 ]; then
-  # A nonzero exit here can mean just ONE handle hit a normal transient
-  # blip (page-load timeout, etc.) - @TrendForce specifically already has
-  # a dedicated retry right below, which reliably recovers this exact
-  # case (found 2026-08-02/03: both real-world "account scrape failed"
-  # alerts were @TrendForce alone, and the retry succeeded within the same
-  # run both times) - alerting on "account scrape" anyway paged for
-  # something that had already self-healed by the time this script even
-  # finished. Only treat this as a real failure if some OTHER handle also
-  # failed, since nothing else here has an equivalent retry path.
-  OTHER_FAILED=$(grep '^Completed with failures on:' "$ACCOUNTS_LOG" | sed 's/^Completed with failures on: //' | tr ',' '\n' | sed 's/^ *//;s/^@//;s/ *$//' | grep -vx 'TrendForce')
-  if [ -n "$OTHER_FAILED" ]; then
-    echo "[WARN] scrape:accounts failed for: $(echo "$OTHER_FAILED" | tr '\n' ',' | sed 's/,$//')"
-    FAILURES+=("account scrape")
+read_accounts() {
+  node scrape_accounts.js "$@" 2>&1 | tee -a "$ACCOUNTS_LOG"
+  return "${PIPESTATUS[0]}"
+}
+# "Not read: @A @B" is the last thing it prints; none if it broke off before that
+not_read() { sed -n 's/^Not read: //p' "$ACCOUNTS_LOG" | tail -1; }
+if ! read_accounts; then
+  UNREAD=$(not_read)
+  if [ -n "$UNREAD" ]; then
+    echo "[WARN] X accounts not read: $UNREAD - trying those once more."
+    wait_until_awake
+    # unquoted on purpose: one argument per account
+    if read_accounts $UNREAD; then UNREAD=""; else UNREAD=$(not_read); fi
   else
-    echo "[WARN] scrape:accounts failed, but only for @TrendForce - the dedicated retry below will confirm whether that's a real failure."
+    UNREAD="unknown - the scraper broke off"
   fi
-fi
-
-if ! grep -q "@TrendForce: scraping recent tweets" "$ACCOUNTS_LOG" || grep -q "\[!\] @TrendForce failed" "$ACCOUNTS_LOG"; then
-  echo "[WARN] @TrendForce wasn't successfully scraped this run — retrying it specifically..."
-  node scrape_accounts.js @TrendForce
-  if [ $? -ne 0 ]; then
-    echo "[WARN] @TrendForce retry failed"
-    FAILURES+=("TrendForce not scraped")
+  if [ -n "$UNREAD" ]; then
+    echo "[WARN] X accounts still not read: $UNREAD"
+    FAILURES+=("X accounts not read: $UNREAD")
   fi
 fi
 # Zeros look like data: when X changed how it words these counts in December
@@ -185,12 +189,6 @@ bash publish.sh || { echo "[ERROR] publish failed"; FAILURES+=("publish"); }
 # stragglers alone - nothing to change here, just don't remove the
 # backgrounding above assuming it's self-sufficient without that plist key.
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Syncing TrendForceDash (backgrounded)..."
-# Resolved relative to this script's own directory (sibling repo, same
-# convention as sync_data.sh's TWITTER_SRC/etc.) rather than a hardcoded
-# absolute path - captured into a variable BEFORE entering the
-# background subshell below, since that command string can't expand
-# "$(dirname "$0")" itself once it's running detached.
-DASH_DIR="$(cd "$(dirname "$0")/../TrendForceDash" && pwd)"
 nohup bash -c "
   bash '$DASH_DIR/run_pipeline.sh' core
   bash '$DASH_DIR/run_pipeline.sh' accounts

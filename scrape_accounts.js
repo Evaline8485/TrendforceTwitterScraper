@@ -126,8 +126,8 @@ function loadAllAccounts() {
 }
 const ALL_ACCOUNTS = loadAllAccounts();
 // Optional: `node scrape_accounts.js @Handle1 @Handle2` scrapes only those
-// accounts (used by run_daily.sh to retry just @TrendForce if it got missed
-// earlier in a run). No handle args = scrape everything, as before.
+// accounts (used by run_daily.sh to retry the ones that could not be read).
+// No handle args = scrape everything, as before.
 const requestedHandles = process.argv.slice(2).filter(a => a.startsWith('@'));
 const INDIVIDUAL_ACCOUNTS = requestedHandles.length ? requestedHandles : ALL_ACCOUNTS;
 
@@ -305,7 +305,7 @@ async function main() {
     page = await context.newPage();
   }
 
-  const failedAccounts = [];
+  const unread = new Set(INDIVIDUAL_ACCOUNTS);
 
   try {
     // Verify logged in - a fixed 2s wait after only 'domcontentloaded' (not
@@ -335,17 +335,14 @@ async function main() {
         return page.waitForSelector(LOGGED_IN_SELECTOR, { timeout: 20000 }).catch(() => null);
       })();
     }
-    if (!isLoggedIn) {
-      console.log('Not logged in. Please run the main scraper first to save a session.');
-      process.exit(1);
-    }
+    if (!isLoggedIn) throw new Error('Not logged in. Please run the main scraper first to save a session.');
 
     for (const handle of INDIVIDUAL_ACCOUNTS) {
       try {
         await scrapeOneAccount(page, handle);
+        unread.delete(handle);
       } catch (err) {
         console.error(`  [!] ${handle} failed: ${err.message}`);
-        failedAccounts.push(handle);
         // A page/browser closure kills every subsequent page.* call the same
         // way, so detect that specifically and recover instead of letting it
         // silently take out every account after this one.
@@ -360,9 +357,6 @@ async function main() {
       }
     }
 
-    if (failedAccounts.length) {
-      console.log(`\nCompleted with failures on: ${failedAccounts.join(', ')}`);
-    }
     // run_daily.sh looks for this line
     if (countsLookBroken(postsRead)) {
       console.log(`\n  [!] No likes, reposts or replies on any of the ${postsRead.length} posts read - X has probably changed its page again (see x_dom.js).`);
@@ -376,7 +370,12 @@ async function main() {
     await browser.close().catch(() => {});
   }
 
-  if (failedAccounts.length) process.exitCode = 1;
+  // run_daily.sh gives these one more try. That includes accounts it never got
+  // to: when X did not open at all, this used to end as if all was well.
+  if (unread.size) {
+    console.log(`\nNot read: ${[...unread].join(' ')}`);
+    process.exitCode = 1;
+  }
 }
 
 async function scrapeOneAccount(page, handle) {
